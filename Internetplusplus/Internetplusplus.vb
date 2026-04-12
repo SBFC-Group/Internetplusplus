@@ -1,4 +1,5 @@
-﻿Public Class Internetplusplus
+﻿Option Explicit On
+Public Class Internetplusplus
     Private Sub Internetplusplus_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Icon = My.Resources._4213462_communication_global_internet_network_web_worldwide_www_115426
 
@@ -10,6 +11,16 @@
         Timer1.Start()
 
         Dim tempversion As String = Main.Controller.GetProgramVersion()
+
+        If Main.Controller.RunCommand("IsRunningInEmulator") = True Then
+            For Each c As Windows.Forms.Control In Main.Controller.RunCommand("GetAppEmulatorForm").Controls
+                If c.Name = "AppPanel" Then
+                    AppPanelForAppEmulator = CType(c, Windows.Forms.Panel)
+                End If
+            Next
+        End If
+
+
     End Sub
 
     Private Sub NewTabButton_Click(sender As Object, e As EventArgs) Handles NewTabButton.Click
@@ -18,9 +29,13 @@
 
     Public TabThatExist As Int64 = 0
 
-    Public Sub NewTab(Optional URL As String = Nothing)
+    Public Function NewTab(Optional URL As String = Nothing) As TabButton
         Dim ANewTabButton As New TabButton
         Dim NewExplorer As New TabPageUserControl
+
+        Debug.WriteLine(TabThatExist)
+
+        ANewTabButton.Name = "TabButton" & TabThatExist.ToString
         'If URL = Nothing Then
         '    URL = Main.Controller.GetUserFolder()
         'End If
@@ -32,7 +47,9 @@
         FlowLayoutPanel1.Controls.Add(ANewTabButton)
 
         TabThatExist = TabThatExist + 1
-    End Sub
+
+        Return ANewTabButton
+    End Function
 
     Public Sub AddTabUserControl(explorer As TabPageUserControl)
         Panel1.Controls.Clear()
@@ -52,6 +69,7 @@
     Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
         If TabThatExist = 0 Then
             If Main.Controller.RunCommand("IsRunningInEmulator") = True Then
+                Debug.WriteLine("hi")
                 Dim newversion As New Version(Main.Controller.GetProgramVersion())
                 If newversion.Revision > 300 Then
                     Main.Controller.CloseApp(Me)
@@ -63,8 +81,6 @@
                     Main.Controller.RunCommand("end")
                 End If
             End If
-
-
         End If
     End Sub
 
@@ -77,14 +93,19 @@
             TabViewerForm.Hide()
         Else
             IsTabViewerOpen = True
+            TabViewerForm.Tag = FlowLayoutPanel1
             TabViewerForm.Show()
+            TabViewerForm.FlowLayoutPanel1.Controls.Clear()
+            TabViewerForm.FlowLayoutPanel1.Controls.Add(TabViewerForm.Button1)
+            TabViewerForm.FlowLayoutPanel1.Controls.Add(TabViewerForm.NewTabButton)
+            TabViewerForm.LoadTabButtons()
         End If
     End Sub
 
-    Private Sub TabViewer_MouseDown(sender As Object, e As Windows.Forms.MouseEventArgs) Handles TabViewer.MouseDown
-        Dim jj As Windows.Forms.Form = Main.Controller.RunCommand("GetAppEmulatorForm")
-        Dim jj1 As Drawing.Point = jj.Location
+    Private AppPanelForAppEmulator As Windows.Forms.Panel
 
-        TabViewerForm.Location = New Drawing.Point(e.X, e.Y)
+    Private Sub TabViewer_MouseDown(sender As Object, e As Windows.Forms.MouseEventArgs) Handles TabViewer.MouseDown
+
     End Sub
+
 End Class
