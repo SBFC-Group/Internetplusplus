@@ -44,4 +44,44 @@
         Dim jj As TabButton = Tag
         jj.Button1.Text = WebView21.CoreWebView2.DocumentTitle
     End Sub
+
+    Private IsWebView2FullScreen As Boolean = False
+
+    Private TrueWindowState As Windows.Forms.FormWindowState = Windows.Forms.FormWindowState.Normal
+
+    Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
+        Try
+            If WebView21.CoreWebView2.ContainsFullScreenElement = True Then
+                Main.Controller.EnableFullscreen(True)
+                Main.MainForm.FlowLayoutPanel1.Visible = False
+                Panel1.Visible = False
+                Panel2.BorderStyle = Windows.Forms.BorderStyle.None
+                IsWebView2FullScreen = True
+            ElseIf WebView21.CoreWebView2.ContainsFullScreenElement = False Then
+                If IsWebView2FullScreen = True Then
+                    IsWebView2FullScreen = False
+                    Main.MainForm.FlowLayoutPanel1.Visible = True
+                    Panel1.Visible = True
+                    Panel2.BorderStyle = Windows.Forms.BorderStyle.FixedSingle
+                    Main.Controller.EnableFullscreen(False)
+                End If
+            End If
+        Catch ex As Exception
+
+        End Try
+    End Sub
+
+    Private AppEmulator As Windows.Forms.Form
+
+    Private Sub TabPageUserControl_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        If Main.Controller.RunCommand("IsRunningInEmulator") = True Then
+            AppEmulator = Main.Controller.RunCommand("GetAppEmulatorForm")
+        End If
+    End Sub
+
+    'Private Sub WebView21_CoreWebView2InitializationCompleted(sender As Object, e As Microsoft.Web.WebView2.Core.CoreWebView2InitializationCompletedEventArgs) Handles WebView21.CoreWebView2InitializationCompleted
+    '    If e.IsSuccess = True Then
+
+    '    End If
+    'End Sub
 End Class

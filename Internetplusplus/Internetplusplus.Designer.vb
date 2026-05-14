@@ -72,6 +72,7 @@ Partial Class Internetplusplus
         '
         'Timer1
         '
+        Me.Timer1.Enabled = True
         '
         'Panel1
         '
